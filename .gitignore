@@ -1,1 +1,16 @@
 *.pyc
+
+# ---- 临时产物（docs/project-structure.md「临时产物与本地交接」所列，一律不入库） ----
+tools/_tmp/
+tools/_tmp_*/
+tools/tools/
+shots/
+.shots/
+tools/_shots/
+tools/_audit/ui/
+tools/_audit/ui-review-*/
+tools/_audit/*.png
+tools/_audit/*.jpg
+tools/_audit/*.jpeg
+.playwright-mcp/
+HANDOFF-*.md

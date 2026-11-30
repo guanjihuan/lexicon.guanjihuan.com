@@ -107,7 +107,18 @@
 <script src="js/examples.js"></script>
 <script src="js/app.js"></script>
 
-<!-- 访客统计 -->
-<script async src="https://stats.guanjihuan.com/tracker/tracker.min.js" data-site-id="site_3d1104f81db3fa51"></script>
+<!-- 访客统计：window load 之后再注入。<script async> 虽不阻塞解析，
+     但按规范仍会拖延 load 事件 —— 统计服务器不可达时（断网 / 域名故障），
+     所有访客的 load 都要陪它等到 TCP 超时，浏览器测试也会在此超时假红。
+     延迟到 load 后再挂 script，统计照常上报，页面加载从此与外网无关。 -->
+<script>
+window.addEventListener('load', function () {
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://stats.guanjihuan.com/tracker/tracker.min.js';
+  s.setAttribute('data-site-id', 'site_3d1104f81db3fa51');
+  document.body.appendChild(s);
+});
+</script>
 </body>
 </html>

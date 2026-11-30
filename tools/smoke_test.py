@@ -25,6 +25,19 @@ def ok(name, cond, extra=""):
     if not cond: FAIL.append(name + " " + extra)
     else: PASSED += 1
 
+def real_js_errors(errors):
+    """滤掉「外部统计脚本加载失败」的网络噪声，返回真实 JS 问题。
+
+    index.html 把访客统计脚本延到 load 后注入（二百一十轮），页面加载已与
+    外网解耦；但统计服务器不可达（断网 / 防火墙 / TLS 拦截）时浏览器仍会在
+    console 记一条 "Failed to load resource"，本套件收集的 console error 会把
+    overall 断言染红 —— 那是环境问题，不是页面 bug。只滤这一类
+    （对 stats.guanjihuan.com 的资源加载失败），pageerror 与其它 console error
+    照常算数。"""
+    def _noise(e):
+        return ("Failed to load resource" in e and "stats.guanjihuan.com" in e)
+    return [e for e in errors if not _noise(e)]
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--headed", action="store_true")
@@ -63,7 +76,8 @@ def main():
 
         print("== load ==")
         page.goto(base, wait_until="load")
-        ok("no page JS errors on load", not errors, "; ".join(errors[:3]))
+        ok("no page JS errors on load", not real_js_errors(errors),
+           "; ".join(real_js_errors(errors)[:3]))
         ok("title", "学术英语词汇" in page.title())
         ok("hero visible", page.locator(".hero h1").is_visible())
         ok("dash stats count = 5", page.locator(".dash-stats .stat-card").count() == 5)
@@ -372,7 +386,8 @@ def main():
         placeholders = page.evaluate("(() => (window.WL_WORDS||[]).filter(w => /\\bsth\\b|\\bsb\\b/.test(w.word)).length)()")
         ok("no sth/sb placeholders left", placeholders == 0, str(placeholders))
 
-        ok("no accumulated console errors (overall)", not errors, "; ".join(errors[:5]))
+        ok("no accumulated console errors (overall)", not real_js_errors(errors),
+           "; ".join(real_js_errors(errors)[:5]))
 
         browser.close()
 

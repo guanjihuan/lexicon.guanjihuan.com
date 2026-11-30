@@ -20,6 +20,19 @@ def ok(name, cond, extra=""):
     if not cond: FAIL.append(name + " " + extra)
     else: PASSED += 1
 
+def real_js_errors(errors):
+    """滤掉「外部统计脚本加载失败」的网络噪声，返回真实 JS 问题。
+
+    index.html 把访客统计脚本延到 load 后注入（二百一十轮），页面加载已与
+    外网解耦；但统计服务器不可达（断网 / 防火墙 / TLS 拦截）时浏览器仍会在
+    console 记一条 "Failed to load resource"，本套件收集的 console error 会把
+    overall 断言染红 —— 那是环境问题，不是页面 bug。只滤这一类
+    （对 stats.guanjihuan.com 的资源加载失败），pageerror 与其它 console error
+    照常算数。"""
+    def _noise(e):
+        return ("Failed to load resource" in e and "stats.guanjihuan.com" in e)
+    return [e for e in errors if not _noise(e)]
+
 def serve():
     os.chdir(ROOT)
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
@@ -783,7 +796,7 @@ def main():
         off = page6.evaluate("({hints:document.querySelectorAll('.fc-btns .kbd-hint').length,"
                              "small:document.querySelector('.fc-btns .btn.bad small').textContent})")
         ok("grade-button key hints hide with the setting off; interval hints stay",
-           off["hints"] == 0 and "今天再来一次" in off["small"], str(off))
+           off["hints"] == 0 and "本轮末尾再来" in off["small"], str(off))
         page6.click('.nav-item[data-view="settings"]')
         page6.wait_for_selector('#segKeyHint button[data-k="1"]')
         page6.click('#segKeyHint button[data-k="1"]')   # 复原，别把开关留在关的状态
@@ -1776,8 +1789,33 @@ def main():
                 "return m ? Number(m[1]) : -1; }")
             ok("「其他」这一档筛出的词数与面板上的数字一致",
                got == fc.get("sub|未标注", -1), f"list={got} chip={fc.get('sub|未标注')}")
-            # 词性锁到「形容词」时该维度下没有未标注词 → 这档必须撤掉并禁用
-            # （否则「形容词 + 其他」恒空，用户点下去只得到一张空表）
+            # 二百一十轮起词性各档不再 disabled：选「其他」（未标注）后
+            # 词性一排照常相交 —— 形容词/名词/动词这一档下数到 0，如实写着 0；
+            # 但每一枚都**可点**：点下去的处理器有「够不着就撤感情色彩」的守卫，
+            # 是合法的改向操作（此前 209 轮照搬感情色彩的 disabled 口径，
+            # 把「选了其他 → 想改看形容词」这条路堵死，实测五项断言卡死）。
+            # 副词/连词/介词各显自己那份，照常可点。
+            posAfterSub = page18b.evaluate(
+                "() => { const o = {};"
+                "document.querySelectorAll('#posFilter .chip').forEach(c => {"
+                "  o[c.dataset.pos || ''] = { n: Number(c.querySelector('.cnt')?.textContent.trim()),"
+                "                            dis: c.disabled }; });"
+                "return o; }")
+            ok("选「其他」后词性一排照常相交：三类实词数到 0、全部档可点（改向自由）",
+               all(posAfterSub.get(p, {}).get("n") == 0 and posAfterSub.get(p, {}).get("dis") is False
+                   for p in ("形容词", "名词", "动词"))
+               and all(posAfterSub.get(p, {}).get("n") > 0 and posAfterSub.get(p, {}).get("dis") is False
+                       for p in ("副词", "连词", "其他")),   # 介词档的内部键是 POS_OTHER='其他'
+               json.dumps(posAfterSub, ensure_ascii=False))
+            # 直接点击数到 0 的形容词档：处理器撤掉「未标注」、列表回到形容词全体 ——
+            # 用户从任何感情色彩档改向任何词性都不必先绕「不限」。
+            # （改向会把状态改掉 —— 感情色彩被撤、词性落在形容词 —— 后续断言
+            #   依赖「未标注仍生效」的状态，故这条放在本块最后再执行。）
+            # 反向组合「词性＝形容词 → 其他」：未标注 chip 数到 0 并灰显。
+            # 先点「不限」撤掉感情色彩（此时词性=全部，形容词档可点），
+            # 再锁词性＝形容词，验证「其他」档被禁用。
+            page18b.click("#subFilter .chip[data-sub='']")
+            page18b.wait_for_timeout(250)
             page18b.click("#posFilter .chip[data-pos='形容词']")
             page18b.wait_for_timeout(300)
             st = page18b.evaluate(
@@ -1785,7 +1823,7 @@ def main():
                 "const s = document.querySelector('.filter-summary');"
                 "return { dis: c ? c.disabled : null, txt: c ? c.textContent.trim() : '',"
                 " sum: s ? s.textContent.trim() : '' }; }")
-            ok("词性锁到形容词时「其他」这一档被撤掉并禁用",
+            ok("词性锁到形容词时「其他」这一档数到 0 并灰显不可点",
                st.get("dis") is True and "其他" not in (st.get("sum") or ""),
                json.dumps(st, ensure_ascii=False))
             # 词性锁到副词/连词时，感情色彩这一排**仍然显示**：四个带标签的档
@@ -1810,13 +1848,34 @@ def main():
                    adv["o"].get("未标注", {}).get("n") == adv.get("list")
                    and adv["o"].get("未标注", {}).get("dis") is False,
                    json.dumps(adv, ensure_ascii=False))
+            # 本块最后：改向自由。此时 sub=""（上面点过「不限」），先恢复「未标注」，
+            # 再点 0 词的形容词档 —— 处理器应撤掉「未标注」、列表回到形容词全体。
+            # 用户从任何感情色彩档改向任何词性，都不必先绕回「不限」。
+            page18b.click("#subFilter .chip[data-sub='未标注']")   # 形容词下数到 0 → disabled
+            page18b.wait_for_timeout(250)
+            page18b.click("#subFilter .chip[data-sub='']")         # 撤掉才能继续
+            page18b.wait_for_timeout(250)
+            page18b.click("#subFilter .chip[data-sub='未标注']")   # 全部词性下点「未标注」生效
+            page18b.wait_for_timeout(250)
+            page18b.click("#posFilter .chip[data-pos='形容词']")   # 0 词档：改向
+            page18b.wait_for_timeout(300)
+            stRedirect = page18b.evaluate(
+                "() => ({ sub: document.querySelector('#subFilter .chip.on')?.dataset.sub,"
+                "         pos: document.querySelector('#posFilter .chip.on')?.dataset.pos,"
+                "         n: document.querySelector('#browseTable')?.innerText.match(/(\\d+)\\s*词/)?.[1] })")
+            ok("点 0 词的形容词档 = 改向成功（撤掉未标注、列表回到形容词全体）",
+               stRedirect.get("sub") == "" and stRedirect.get("pos") == "形容词"
+               and (stRedirect.get("n") or "").isdigit() and int(stRedirect["n"]) > 0,
+               json.dumps(stRedirect, ensure_ascii=False))
         except Exception as e:
             ok("感情色彩各档之和 = 该维的「不限」条数", False, "exception: " + str(e)[:120])
             ok("「其他」这一档筛出的词数与面板上的数字一致", False, "exception: " + str(e)[:120])
-            ok("词性锁到形容词时「其他」这一档被撤掉并禁用", False, "exception: " + str(e)[:120])
+            ok("词性锁到形容词时「其他」这一档数到 0 并灰显不可点", False, "exception: " + str(e)[:120])
             ok("词性锁到副词/连词时感情色彩那一排仍然显示、四个带标签档显示 0 且不可点",
                False, "exception: " + str(e)[:120])
             ok("词性锁到副词/连词时「其他」那一档 = 该词性全体",
+               False, "exception: " + str(e)[:120])
+            ok("点 0 词的形容词档 = 改向成功（撤掉未标注、列表回到形容词全体）",
                False, "exception: " + str(e)[:120])
         page18b.close()
 
@@ -2672,7 +2731,8 @@ def main():
             ok(name_l, False, "exception: " + str(e)[:140])
 
         print("== overall ==")
-        ok("no JS errors during extended run", not errors, "; ".join(errors[:5]))
+        ok("no JS errors during extended run", not real_js_errors(errors),
+           "; ".join(real_js_errors(errors)[:5]))
         browser.close()
 
     print()

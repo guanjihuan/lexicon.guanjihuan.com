@@ -158,7 +158,8 @@ def main():
     # 原子写（与其余写手同规）：写一半崩溃不留半截提案文件。
     # 该文件是「机械提案」生成物，崩了就当没有，下次重跑即可。
     tmp = out_f + '.tmp'
-    with open(tmp, "w", encoding="utf-8") as f:
+    # newline='' 禁止 \n→\r\n 翻译，产物跨系统逐字节一致
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
         json.dump({"_summary": summary, "rows": rows}, f, ensure_ascii=False, indent=1)
     os.replace(tmp, out_f)
     print(json.dumps(summary, ensure_ascii=False, indent=1))

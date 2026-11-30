@@ -55,6 +55,10 @@ class El {
   appendChild(c) { this.children.push(c); c.parentNode = this; return c; }
   removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); return c; }
   remove() { if (this.parentNode) this.parentNode.removeChild(this); }
+  /* 卡面「文字选择不翻面」的回翻定时器用 isConnected 判断节点是否还挂着
+     （二百一十轮）：沙箱里没有真实文档树，按 parentNode 链近似 ——
+     根节点（无父）视作已连接，与浏览器里 #main 总挂在文档上的一致。 */
+  get isConnected() { return !this.parentNode || this.parentNode.isConnected !== false; }
   replaceChild(n, o) { const i = this.children.indexOf(o); if (i >= 0) this.children[i] = n; n.parentNode = this; return o; }
   setAttribute(k, v) { this.attrs[k] = v; }
   getAttribute(k) { return this.attrs[k]; }
@@ -121,6 +125,10 @@ const win = {
   innerWidth: 1280,
   devicePixelRatio: 1,
   getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  /* 卡面的「文字选择不翻面」判定（二百一十轮）在 click 路径上会读选区：
+     沙箱里没有 selection API —— 桩一个恒空的，让卡面 click 行为级测试
+     （若未来加入）可以照常跑「detail/选区都不满足 → 翻面」的默认分支。 */
+  getSelection: () => ({ toString: () => '', length: 0 }),
   MutationObserver: class { observe() {} disconnect() {} },
   NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1 },
   URL: { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} },

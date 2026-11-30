@@ -232,7 +232,8 @@ if len(DROPS) > DROP_BASELINE:
 def dump_atomic(path, obj):
     """原子写(v36-④ 册四十九同规): tmp+os.replace,写一半崩溃不再留半截产物"""
     tmp = path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
+    # newline='' 禁止 \n→\r\n 翻译，产物跨系统逐字节一致
+    with open(tmp, 'w', encoding='utf-8', newline='') as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)
     os.replace(tmp, path)
 

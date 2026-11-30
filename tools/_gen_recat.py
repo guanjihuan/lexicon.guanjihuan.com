@@ -406,7 +406,7 @@ for k in recat:
         raise SystemExit("recat key not found in word list: %r" % k)
 
 cur['recat'] = recat
-with open(cur_path + '.tmp', 'w', encoding='utf-8') as f:   # v36-④(册四十九): tmp+os.replace 原子写
+with open(cur_path + '.tmp', 'w', encoding='utf-8', newline='') as f:   # v36-④(册四十九): tmp+os.replace 原子写; newline='' 禁止 \n→\r\n 翻译
     json.dump(cur, f, ensure_ascii=False, indent=1)   # 与仓库既有格式一致（四十六轮:原 indent=2 令每次重跑整文件重排缩进）
     f.write('\n')
 os.replace(cur_path + '.tmp', cur_path)

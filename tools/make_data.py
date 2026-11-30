@@ -51,7 +51,8 @@ os.makedirs(os.path.dirname(dst), exist_ok=True)
 def dump_atomic(path, text):
     """原子写(v36-④ 册四十九同规): tmp+os.replace,写一半崩溃不再留半截产物"""
     tmp = path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
+    # newline='' 禁止 \n→\r\n 翻译，产物跨系统逐字节一致
+    with open(tmp, 'w', encoding='utf-8', newline='') as f:
         f.write(text)
     os.replace(tmp, path)
 

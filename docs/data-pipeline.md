@@ -1,6 +1,6 @@
 # 数据与生成流水线
 
-本文是词条、例句、核心层和分类维护的现行规则。历史决策过程见 [CHANGELOG](../CHANGELOG.md)，文件职责总表见[项目结构](project-structure.md)。
+本文是词条、例句、核心层和分类维护的现行规则。当前口径速览见 [CHANGELOG](../CHANGELOG.md)，文件职责总表见[项目结构](project-structure.md)。
 
 ## 数据流向
 
@@ -104,7 +104,7 @@ python3 tools/core_audit.py
 - 全库每词都有语体色彩：学术术语 / 书面语 / 口语 / 中性；
 - 余下单词介词与介词性固定短语在前端展示为“介词”，内部 `pos=null`，不进入五类实词索引。
 
-具体规模以 [README 当前概览](../README.md) 与 [CHANGELOG 当前状态](../CHANGELOG.md#当前状态（速览）) 为准；修改词表后必须实跑统计，不能从旧词数推导。
+具体规模以 [README 当前概览](../README.md) 与 [CHANGELOG 当前状态（速览）](../CHANGELOG.md#当前状态速览) 为准；修改词表后必须实跑统计，不能从旧词数推导。
 
 ### “介词”与 `pos=null`
 
@@ -191,7 +191,7 @@ as for, as to, as opposed to
 2. 运行 `pipeline_test.py`、`content_test.py`、相关专项测试和 `dom_smoke_test.js`；测试职责见[测试与巡检](testing.md)。
 3. 对生成物做零漂移检查，不能用“重新生成后看起来差不多”代替。
 4. 词数、核心数、分类数、例句数等从当前产物实测，不在文档里心算派生。
-5. 同步 README 当前概览、CHANGELOG 当前状态与页面静态文案；逐轮过程只追加到 CHANGELOG。
+5. 同步 README 当前概览、CHANGELOG 文首速览与页面静态文案。
 6. 暂存前检查工作区，避免把其他窗口的生成物或在途内容一起卷入，详见[协作与文档维护](contributing.md)。
 
 内容与词典链接版权归原作者 Ji-Huan Guan（CC BY）。

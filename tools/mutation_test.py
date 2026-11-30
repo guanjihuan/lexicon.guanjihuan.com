@@ -96,10 +96,10 @@ MUTATIONS = [
          why="→ 键不翻页 ⇒ 必须红（第九轮）"),
     # ── layout 侧三条（界面窗 93d280 第五十八轮，直验过：红在预期断言上）──
     dict(name="clip_v", suite="layout", file="css/style.css", slow=False,
-         old=".wcard .wc-ex-en{font-size:12.3px;line-height:1.6;color:var(--text-3);"
+         old=".wcard .wc-ex-en{font-size:12.5px;line-height:1.6;color:var(--text-3);"
              "font-style:italic;display:-webkit-box;-webkit-line-clamp:2;"
              "-webkit-box-orient:vertical;overflow:hidden}",
-         new=".wcard .wc-ex-en{font-size:12.3px;line-height:1.6;color:var(--text-3);"
+         new=".wcard .wc-ex-en{font-size:12.5px;line-height:1.6;color:var(--text-3);"
              "font-style:italic;display:-webkit-box;-webkit-line-clamp:none;"
              "max-height:20px;overflow:hidden}",
          expect="截断扫描 320px #browse：无静默截断",

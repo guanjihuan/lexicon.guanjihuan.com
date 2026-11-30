@@ -104,7 +104,7 @@ for wt, d in decisions.items():
         e['reg'] = d['reg']
     seg[wt] = e
 cur['sentiment'] = seg
-with open(D('data', 'curation.json') + '.tmp', 'w', encoding='utf-8') as f:   # v36-④(册四十九): tmp+os.replace 原子写
+with open(D('data', 'curation.json') + '.tmp', 'w', encoding='utf-8', newline='') as f:   # v36-④(册四十九): tmp+os.replace 原子写; newline='' 禁止 \n→\r\n 翻译
     json.dump(cur, f, ensure_ascii=False, indent=1)   # 与仓库既有格式一致（四十六轮口径）
     f.write('\n')
 os.replace(D('data', 'curation.json') + '.tmp', D('data', 'curation.json'))

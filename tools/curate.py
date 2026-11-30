@@ -365,7 +365,8 @@ if missing:
 def dump_atomic(path, obj):
     """v36-④(册四十九): tmp+os.replace,写一半崩溃不再留半截产物"""
     tmp = path + '.tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
+    # newline='' 禁止 Python 把 \n 翻译成 \r\n（Windows 默认会翻）：产物必须跨系统逐字节一致
+    with open(tmp, 'w', encoding='utf-8', newline='') as f:
         json.dump(obj, f, ensure_ascii=False, indent=1)   # 无行尾换行,与原直写面字节一致
     os.replace(tmp, path)
 

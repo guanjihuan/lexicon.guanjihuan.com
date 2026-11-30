@@ -127,6 +127,19 @@
   --font-serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Songti SC",serif;
   --mono:"SF Mono",Consolas,"Cascadia Code",Menlo,monospace;
 
+  /* 字号阶梯：全站字号只用这几档，新文字先对表入座，不再发明一次性档位
+     （9/11.8/12.3/12.6/13.2/13.8 这类孤值已全部归档到最近一档）：
+       9.5/10    图表微标（热力图月份标、星期列）与顶栏英文副名
+       10.5      图表小标与序号（周条形图标签、卡片序号、词数计数）
+       11/11.5   徽章与标签（等级/词性 tag、表头、eyebrow、kbd、快捷键说明）
+       12/12.5   次要信息（chip 计数、单位、行说明、面板小标、图例）
+       13        提示行与控件文字（faint 提示、chip、按钮组、筛选标签）
+       13.5/14   控件与副文（下拉、表格正文、page-sub、hero p、nav）
+       14.5/15   正文与强调（卡片释义、例句、搜索结果词形、反馈正文）
+       17+       词条大字与指标数字（19/21/22/24/26/28/32/38/56 随容器逐级放大）
+     自适应口径：≥1600 页题/hero/指标数字/词表各涨一档（宽屏行长大，字随之放宽）；
+     ≤860 底栏标签 10.5、页题 21；≤420 底栏 10、评分钮小字 10.5；≤360 触屏最小档。 */
+
   --topbar-h:60px;
   --safe-b:env(safe-area-inset-bottom,0px);
   /* 内容容器宽度：顶栏与正文共用同一枚令牌 ⇒ 两者左右边缘始终对齐。
@@ -262,8 +275,12 @@ kbd,.kbd{
   padding:3px 6px;background:var(--surface-2);color:var(--text-2);
   display:inline-block;min-width:20px;text-align:center;
 }
-/* 伪装成文字链接的按钮：语义是操作（打开详情/重播发音），但视觉保持行内链接的样子 */
-.btn-link{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+/* 伪装成文字链接的按钮：语义是操作（打开详情/重播发音），但视觉保持行内链接的样子。
+   white-space:nowrap —— 首页「随机一词」底部的「换一个」「词条 #375 详情 →」是
+   CJK 文本，320px 视口下 flex 收缩后会在任意两字之间断行，折成「换一 / 个」的
+   孤字行（按钮文本是一个不可拆的命令，断行＝把一个动作读成两个）。链接很短，
+   nowrap 不会撑破容器：装不下时整枚按钮换行（flex 容器 flex-wrap 已开）。 */
+.btn-link{background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none;white-space:nowrap}
 .btn-link:hover{text-decoration:underline}
 .btn-link .ic{width:1em;height:1em}
 /* WCAG 2.2 · SC 2.5.8 目标尺寸（最小 24×24 CSS px）：
@@ -314,7 +331,7 @@ kbd,.kbd{
 .mainnav::-webkit-scrollbar{display:none}
 .nav-item{
   display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:var(--r-sm);
-  font-size:13.8px;font-weight:600;color:var(--text-2);white-space:nowrap;
+  font-size:13.5px;font-weight:600;color:var(--text-2);white-space:nowrap;
   position:relative;transition:color var(--dur) var(--ease),background var(--dur) var(--ease);
 }
 .nav-item:hover{background:var(--accent-soft);color:var(--accent-ink);text-decoration:none}
@@ -345,12 +362,12 @@ kbd,.kbd{
 #main.view-enter{animation:viewIn .22s var(--ease-out)}
 .page-title{font-size:25px;font-weight:800;display:flex;align-items:center;gap:10px;margin:0 0 5px;flex-wrap:wrap;letter-spacing:-.02em}
 .page-title .ic{width:22px;height:22px;color:var(--accent-ink)}
-.page-sub{color:var(--text-2);font-size:13.8px;margin-bottom:22px;max-width:70ch}
+.page-sub{color:var(--text-2);font-size:13.5px;margin-bottom:22px;max-width:70ch}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh-1);transition:box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
 .card-pad{padding:22px}
 .grid{display:grid;gap:16px}
 .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}
-.dim{color:var(--text-2)}.faint{color:var(--text-3);font-size:12.8px}
+.dim{color:var(--text-2)}.faint{color:var(--text-3);font-size:13px}
 .center{text-align:center}
 /* 按钮/操作行的小布局工具类：收编 app.js 模板里重复出现的内联 style（第十四轮）
    .hstack 按钮组横排换行 · .hstack-center 完成页居中按钮行 · .split-row 两端对齐行 */
@@ -382,7 +399,7 @@ kbd,.kbd{
 .btn.big{padding:13px 26px;font-size:15.5px;border-radius:var(--r)}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--text-2)}
 .btn.ghost:hover{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
-.btn.sm{padding:6px 12px;font-size:12.8px;border-radius:var(--r-xs)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:var(--r-xs)}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
 .btn-group{display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-sm);overflow:hidden;background:var(--surface)}
 .btn-group button{border:none;background:transparent;padding:7px 12px;font-size:13px;font-weight:600;color:var(--text-2);display:inline-flex;align-items:center;gap:5px;transition:var(--dur) var(--ease)}
@@ -391,7 +408,7 @@ kbd,.kbd{
 .btn-group button:hover:not(.on){background:var(--accent-soft);color:var(--accent-ink)}
 
 .chip{
-  display:inline-flex;align-items:center;gap:5px;font-size:12.8px;font-weight:600;
+  display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;
   padding:6px 13px;border-radius:var(--r-full);border:1px solid var(--line);
   background:var(--surface);color:var(--text-2);cursor:pointer;
   transition:var(--dur) var(--ease);user-select:none;
@@ -568,7 +585,11 @@ html[data-theme="dark"] .hero .eyebrow .ic{color:var(--hero-glow)}
 .rand-word-ex-zh{font-size:14px;line-height:1.6;color:var(--hero-text-2);margin-top:5px}
 html[data-theme="dark"] .rand-word-ex-zh{color:rgba(255,255,255,.85)}
 /* 操作行贴着面板底部，卡片高度变化时也不会悬在半空 */
-.rand-word-foot{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:14px;font-size:13.8px}
+/* flex-wrap —— 窄屏（320px）装不下三颗控件时整枚换行，而不是把朗读圆钮压扁：
+   圆钮没有 nowrap 保护，会先被 flex 收缩挤到 24px 触控下限以下（实测 21px）。
+   换行后圆钮独占首行、两个文字链接并排第二行，均可点。 */
+.rand-word-foot{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:14px;font-size:13.5px}
+.rand-word-foot .speak-btn{flex:none}
 /* 面板头：左「随机一词」标题，右「刷新」图标按钮（手动换一个词）。
    此前刷新只藏在底部的「换一个」文字链里，位置低、样式淡，容易被当成没有。 */
 .rand-word-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -637,14 +658,14 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .weak-item{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:9px 10px;border-radius:var(--r-sm);cursor:pointer;transition:var(--dur) var(--ease)}
 .weak-item:hover{background:var(--surface-2)}
 .wi-word{font-family:var(--font-serif);font-weight:700;font-size:14.5px;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wi-sense{order:3;flex:1 0 100%;min-width:0;font-size:12.8px;color:var(--text-3);white-space:normal;overflow-wrap:anywhere}
+.wi-sense{order:3;flex:1 0 100%;min-width:0;font-size:13px;color:var(--text-3);white-space:normal;overflow-wrap:anywhere}
 .wi-wrong{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex-shrink:0;font-size:12px;font-weight:700;color:var(--bad);background:var(--bad-soft);border:1px solid var(--bad-line);border-radius:var(--r-full);padding:2px 9px}
 .wi-wrong .ic{width:12px;height:12px}
 .panel-h{font-size:14.5px;font-weight:700;padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-h .link-more{font-size:12.5px;font-weight:600;color:var(--accent-ink)}
 .progress-line{height:8px;border-radius:var(--r-full);background:var(--line-2);overflow:hidden}
 .progress-line>div{height:100%;border-radius:var(--r-full);background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .55s var(--ease-out)}
-.goal-row{display:flex;justify-content:space-between;font-size:12.8px;color:var(--text-2);margin-bottom:7px;font-weight:500}
+.goal-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-2);margin-bottom:7px;font-weight:500}
 .goal-row b{font-variant-numeric:tabular-nums}
 .goal-edit-input{width:86px;padding:5px 9px;font-size:13px;border-radius:var(--r-xs);border:1px solid var(--accent);text-align:center;font-variant-numeric:tabular-nums}
 .quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px}
@@ -663,7 +684,11 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .ring .ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:20px;letter-spacing:-.02em}
 .ring .ring-label small{font-size:10.5px;font-weight:600;color:var(--text-3);letter-spacing:.04em}
 
-.week-bars{display:flex;align-items:flex-end;gap:8px;height:88px;margin-top:4px}
+/* 柱列给一个总宽上限：近 7 天只有 7 根柱，柱条单根 30px 上限，
+   整列铺满 950px 宽的卡时柱距会拉到 ~130px（宽屏实测），看着像 7 个散点。
+   限到 560px（7 × 52px 柱 + 6 × 8px 缝 ≈ 412px 的合理放大），柱距回到 ~50px；
+   窄屏卡窄于上限时照常 flex 收缩，不受影响。 */
+.week-bars{display:flex;align-items:flex-end;gap:8px;height:88px;margin-top:4px;max-width:560px}
 .week-bars.dense{gap:4px}
 .wb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
 /* 每一天先画一条等高的「轨道」，填充的柱子叠在轨道底部。
@@ -853,7 +878,7 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .wcard .wc-ex{margin-top:1px}
 .wcard .wc-ex-label{display:none}
 .wcard .wc-ex-item{border:0;border-left:2px solid var(--line-2);background:transparent;padding:1px 0 1px 8px}
-.wcard .wc-ex-en{font-size:12.3px;line-height:1.6;color:var(--text-3);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wcard .wc-ex-en{font-size:12.5px;line-height:1.6;color:var(--text-3);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wcard .wc-foot{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:6px}
 
 /* ------------------------------------------------------------ flashcards -- */
@@ -891,7 +916,7 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
   flex:1 0 100%;width:100%;display:flex;flex-direction:column;gap:8px;
   border:1px dashed var(--line-2);border-radius:var(--r);padding:9px 11px;margin-top:2px;
 }
-.deck-sub-cap{font-size:11.8px;color:var(--text-3);font-weight:600}
+.deck-sub-cap{font-size:12px;color:var(--text-3);font-weight:600}
 @media (min-width:1000px){
   /* 子组只有三颗：沿用整宽栅格会拉出三道 380px 的空壳，收到 240px 上限并左对齐 */
   .deck-grid.sub{grid-template-columns:repeat(auto-fill,minmax(160px,240px));justify-content:start}
@@ -1031,7 +1056,7 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .btn[hidden],.chip[hidden]{display:none !important}
 
 .fc-stage{max-width:780px;margin:0 auto}
-.fc-progress{display:flex;align-items:center;gap:14px;margin-bottom:16px;font-size:12.8px;color:var(--text-2);font-weight:500}
+.fc-progress{display:flex;align-items:center;gap:14px;margin-bottom:16px;font-size:13px;color:var(--text-2);font-weight:500}
 .fc-progress .progress-line{flex:1}
 .fc-progress .fc-meta{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* touch-action:pan-y —— 学习滑动手势（bindSwipe）自己 preventDefault 横向位移，
@@ -1132,13 +1157,13 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .fc-mark-btns{display:flex;gap:8px;flex-wrap:wrap}
 .fc-mark-btn.on{border-color:var(--accent-ink);background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
 .fc-front-meta{color:var(--text-2);font-size:13px;margin-top:14px}
-.fc-note{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:12.8px;color:var(--text-2);max-width:100%;line-height:1.65}
+.fc-note{display:flex;align-items:flex-start;gap:7px;margin-top:8px;font-size:13px;color:var(--text-2);max-width:100%;line-height:1.65}
 .fc-note .ic{width:14px;height:14px;margin-top:3px;flex:none;color:var(--text-3)}
 .fc-ex{margin-top:0;width:100%;max-width:none}
 .fc-ex-label{font-size:11.5px;color:var(--text-3);font-family:var(--mono);letter-spacing:.08em;margin-bottom:10px}
 .fc-ex-item{background:transparent;border:0;border-left:2px solid var(--line-2);border-radius:0;padding:0 0 2px 14px}
 .fc-ex-en{font-size:14.5px;line-height:1.75;color:var(--text);font-weight:500}
-.fc-ex-zh{font-size:13.2px;line-height:1.65;color:var(--text-2);margin-top:4px}
+.fc-ex-zh{font-size:13px;line-height:1.65;color:var(--text-2);margin-top:4px}
 .fc-ex-more{margin-top:12px}
 .fc-ex-more summary{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:5px 11px;border:1px solid var(--line);border-radius:var(--r-full);background:var(--surface-2);color:var(--accent-ink);font-size:12px;font-weight:600;cursor:pointer;list-style:none;user-select:none}
 .fc-ex-more summary::-webkit-details-marker{display:none}
@@ -1148,7 +1173,7 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .fc-ex-more[open] .fc-ex-more-open{display:inline}
 .fc-ex-more[open] .fc-ex-more-closed{display:none}
 .fc-ex-more-body{display:grid;gap:16px;margin-top:16px}
-.fc-hint{color:var(--text-3);font-size:12.8px;margin-top:16px;display:inline-flex;align-items:center;gap:6px}
+.fc-hint{color:var(--text-3);font-size:13px;margin-top:16px;display:inline-flex;align-items:center;gap:6px}
 .fc-num{position:absolute;top:16px;left:20px;font-size:11px;color:var(--text-3);font-family:var(--mono)}
 .fc-lvl{position:absolute;top:14px;right:16px}
 .fc-session-strip{display:flex;gap:18px;justify-content:center;margin:-4px 0 14px;flex-wrap:wrap}
@@ -1325,14 +1350,14 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .stats-empty-banner{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:12px 15px;margin:0 0 16px;border:1px solid var(--line);border-radius:var(--r);
-  background:var(--surface-2);font-size:13.2px;color:var(--text-2);line-height:1.55;
+  background:var(--surface-2);font-size:13px;color:var(--text-2);line-height:1.55;
 }
 .stats-empty-banner .ic{width:17px;height:17px;color:var(--accent-ink);flex:none}
 .stats-empty-banner span{flex:1 1 260px;min-width:0}
 /* 卡片内的「结论行」：把图里的数字翻译成一句话的行动建议 */
 .stats-note{
   display:flex;align-items:flex-start;gap:7px;margin-top:10px;
-  font-size:12.6px;color:var(--text-2);line-height:1.6;
+  font-size:12.5px;color:var(--text-2);line-height:1.6;
   background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent-ink);
   border-radius:var(--r-sm);padding:8px 11px;
 }
@@ -1439,7 +1464,7 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
   content:attr(data-m);position:absolute;
   bottom:calc(100% + var(--heat-gap) + var(--hr, 0) * var(--heat-step) + var(--heat-lv, 0) * var(--heat-cell));
   left:-1px;
-  font-size:9px;font-weight:700;color:var(--text-3);letter-spacing:.01em;
+  font-size:9.5px;font-weight:700;color:var(--text-3);letter-spacing:.01em;
   white-space:nowrap;pointer-events:none;line-height:1;
 }
 .letter-bars{columns:3;column-gap:26px}
@@ -1526,10 +1551,10 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .set-danger{margin:26px 0 16px}
 .set-danger-title{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:700;color:var(--bad);margin:0 0 5px}
 .set-danger-title .ic{width:17px;height:17px}
-.set-danger-sub{color:var(--text-3);font-size:12.8px;line-height:1.7;margin:0 0 3px;max-width:64ch}
+.set-danger-sub{color:var(--text-3);font-size:13px;line-height:1.7;margin:0 0 3px;max-width:64ch}
 /* 备份提醒单独成行：它是「该做什么」的行动提示，与上一行「会怎样」的警告语分工不同，
    所以拆行并提亮（不是加红，红留给标题与不可逆按钮），避免一句里两半互相稀释。 */
-.set-danger-tip{display:flex;align-items:flex-start;gap:6px;color:var(--text-2);font-size:12.8px;line-height:1.7;margin:0 0 12px;max-width:64ch}
+.set-danger-tip{display:flex;align-items:flex-start;gap:6px;color:var(--text-2);font-size:13px;line-height:1.7;margin:0 0 12px;max-width:64ch}
 .set-danger-tip .ic{width:14px;height:14px;margin-top:3px;flex:none;color:var(--text-3)}
 /* 「关于本站」：把一段说明文字拆成若干条事实，逐条一行，比一整段好扫。
    通栏后用 flex 并排铺开：flex:1 1 260px 让每条等分一行宽度，条目增减都填得满。 */
@@ -1751,6 +1776,14 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
   .search-more-btn{padding:11px 16px}
 }
 .search-hint{padding:11px 22px;font-size:11.5px;color:var(--text-3);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+/* 触屏设备（无悬停指针 ≈ 无实体键盘的移动端）：快捷键提示行里的第一段
+   「↑↓ 选择 · Enter 打开 · Esc 关闭」在手机上是无效信息 —— 触屏上没有这些键，
+   搜索结果的点按/收起全靠手势与软键盘的收起键。媒体查询用
+   (hover:none) and (pointer:coarse) 圈定触屏，藏掉键盘提示，只留右侧的
+   「全库/命中数」；带触屏的笔记本（有精细指针）不受影响。 */
+@media (hover:none) and (pointer:coarse){
+  .search-hint span:first-of-type{display:none}
+}
 
 /* --------------------------------------------------- shortcuts overlay -- */
 .shortcuts-overlay{position:fixed;inset:0;background:var(--overlay);backdrop-filter:blur(4px);z-index:140;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -1799,7 +1832,7 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
 @media (max-width:1080px){
   .topbar-inner{gap:10px;padding:9px 14px}
   .mainnav{gap:2px}
-  .nav-item{padding:7px 8px;font-size:13.2px}
+  .nav-item{padding:7px 8px;font-size:13px}
 }
 /* 第五十二轮：861–884px 这一带，brand（130→151px）与右侧按钮（133→140px）同时变宽，
    导航可用宽只剩 522–541px，而 8 项需要 542px —— .mainnav 是 overflow-x:auto，但
@@ -1867,7 +1900,9 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
   .nav-item{
     flex:1 1 0;min-width:0;   /* 每项等分栏宽：项数变了也不留空列 */
     flex-direction:column;gap:3px;padding:5px 2px;border-radius:var(--r-sm);
-    font-size:10px;font-weight:600;color:var(--text-3);justify-content:center;
+    /* 10.5px：中文底栏标签的可读下限（非整数像素渲染会把小字笔画弄糊，
+       再小只能靠加大图标或减少导航项解决）。≤420 档收紧到 10px。 */
+    font-size:10.5px;font-weight:600;color:var(--text-3);justify-content:center;
   }
   .nav-item .ni{display:inline-flex}
   .nav-item .ni .ic{width:19px;height:19px}
@@ -1881,7 +1916,10 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
   /* ::before/::after 旧指装饰圆（已除名）；现 ::before 是卡顶发丝高光，
      窄屏仍要它 —— 只灭不存在的 ::after。 */
   .hero::after{display:none}
-  .dash-stats{grid-template-columns:repeat(2,1fr);margin-top:-16px;padding:0 2px;gap:10px}
+  /* 旧版「指标带叠在 hero 底部」的 margin-top:-16px / padding:0 2px 已随
+     拆卡设计（≤1000px 断点）作废：现在指标卡是独立卡片组，负 margin 会把
+     第一行卡片叠压到 hero 底边上、两卡阴影互相穿插 —— 全部清掉，
+     让 ≤1000px 断点的完整拆卡样式（2 列 + 正常间距）一路生效到这里。 */
   .stat-card .v{font-size:21px}
   .quick-row{grid-template-columns:repeat(2,1fr)}
   .fc-btns{gap:8px}
@@ -1896,7 +1934,10 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
   .fc-mark-row{justify-content:flex-start}
   .toolbar{position:static;background:transparent;backdrop-filter:none}
   .wcard-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-  .deck-grid{grid-template-columns:repeat(2,1fr)}
+  /* .deck-grid 基础形态是 flex（wrap 流），此前这里写的 grid-template-columns
+     是死规则（对 flex 容器无效）。要的效果是「每颗 chip 占半行」：
+     flex-basis 46% + flex-grow 让两颗并排、第三颗换行。 */
+  .deck-grid > .deck-opt{flex:1 1 46%}
   .deck-opt{padding:11px 10px}
   .deck-opt .do-t{font-size:13px}
   .cat-words{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
@@ -1935,11 +1976,12 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
      格子 13px→12px、缝 3px→2px（18×12 + 17×2 = 250px），
      再加 12px 的星期标签列仍有余量；≤360 档另有更小的一档（见下）。 */
   :root{--heat-cell:12px;--heat-gap:2px;--heat-step:14px}
-  .nav-item{font-size:9.5px}
-  .fc-btns .btn small{font-size:10px}
+  .nav-item{font-size:10px}
+  .fc-btns .btn small{font-size:10.5px}
   .fc-btns .btn small .kbd-hint{display:none}
-  /* 牌组选项单列：两列时「形容词 · 积极」被断成「…积 / 极」的孤字行 */
-  .deck-grid{grid-template-columns:1fr}
+  /* 牌组选项单列：两列时「形容词 · 积极」被断成「…积 / 极」的孤字行
+     （同上：flex 容器写 grid-template-columns 无效，改 flex-basis 100% 单列） */
+  .deck-grid > .deck-opt{flex-basis:100%}
 }
 /* WCAG 1.4.10 回流（320px 宽不得出现横向滚动）：
    ① 统计页热力图 18 列 × (13px 格 + 3px 间距) = 285px 的**固有**宽度，
@@ -2015,15 +2057,35 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
   .home-grid{grid-template-columns:1.65fr 1fr;gap:20px}
   /* 宽屏上 hero 变宽，随之把随机一词面板也放宽一档，仍与左侧正文留足行宽 */
   .rand-word{width:560px;flex-basis:560px}
+  /* 左栏正文限了 52~56ch（≈700px），1920px 档 hero 有 1560px —— 空白全堆在
+     文字右侧（h1 与按钮行之间看着断开）。让正文行宽随容器多放开一档
+     （60ch≈780px），多余的空隙交给 justify-content 的弹性间距，两栏匀开。 */
+  .hero p{max-width:62ch}
   .dash-stats{gap:16px}
   .stat-card{padding:17px 19px}
   .stat-card .v{font-size:27px}
+  /* 首页「近 7 天活跃」：柱列整体上限 560px（基础段收口），宽屏不再另调柱宽 ——
+     柱列占满卡片会在 950px 卡里拉出 130px 的柱距，限定总宽后柱距回到 ~50px，
+     柱条仍按 flex 均分（30px 上限内每根 ~50px 实际由 max-width 决定）。 */
   .letter-bars{columns:4}
   /* 阅读型版块适度放宽（仍远小于容器，避免行长失控） */
   .quiz-stage{max-width:820px}
   .fc-stage{max-width:840px}
   .deck-setup,.quiz-setup{max-width:760px}
   .search-box{max-width:720px}
+  /* 阅读正文随容器涨一档：词表在 1440px 容器里，释义列实测拉到 ~820px 宽，
+     仍用 14px 时一行 110+ 字符（45–90 为舒适区）；词形/释义/例句各涨 1px，
+     行长回到 ~100 字符以内，且与页题/指标数字的宽屏放大节奏对齐。
+     只动「随容器铺开」的阅读正文；卡片内文字（wcard/cat-word）列宽由
+     minmax 列宽决定，不随容器线性放大，不在这里跟涨。 */
+  .word-table td{font-size:15px}
+  .wt-word{font-size:16px}
+  .wt-sense{font-size:14px}
+  .fc-senses{font-size:18px}
+  .fc-ex-en{font-size:15px}
+  .wm-sense{font-size:16px}
+  .quiz-prompt.small{font-size:20px}
+  .quiz-feedback{font-size:15px}
 }
 @media (min-width:1900px){
   :root{--content-max:1600px}
@@ -2034,22 +2096,45 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
 }
 @media (min-width:2400px){
   :root{--content-max:1720px}
+  /* 容器放到 1720px 后，阅读型版块的宽屏上限（820/840px）成了新的窄带：
+     2560px 档实测两侧各空 ~440px。随容器再放宽一档，牌桌与出题面板
+     仍居中、行长仍可控（选项两列、卡面正文不拉成一条直线）。 */
+  .quiz-stage{max-width:920px}
+  .fc-stage{max-width:960px}
+  .deck-setup,.quiz-setup{max-width:860px}
+  /* 词表释义列在 1680px 卡里实测拉到 ~894px：正文再涨半档，
+     行长保持在与 1600 档相近的字符数（字涨了、列也涨了）。 */
+  .word-table td{font-size:15.5px}
+  .wt-word{font-size:16.5px}
+  .wt-sense{font-size:14.5px}
 }
 
 /* 窄屏：工具条不再散成三行（搜索框独占一行，其余控件排第二行） */
 @media (max-width:560px){
   .toolbar{gap:8px}
   .toolbar .search-wrap{min-width:0;flex:1 0 100%}
-  /* 下拉框：给一个内容宽度下限（min-width:0 会把「全部状态」压成「全∨」） */
-  .toolbar select{flex:1 1 0;min-width:100px}
+  /* 下拉框：给一个内容宽度下限（min-width:0 会把「全部状态」压成「全∨」；
+     min-width 覆盖 ≤860px 档的 112px——560px 内搜索框独占一行，
+     剩余宽度全归下拉框，可以放更宽） */
+  .toolbar select{flex:1 1 0;min-width:128px}
   /* 视图切换组与它后面的按钮同属 .toolbar-end：窄屏下这一组铺满剩余宽度，
      两个图标钮各占一半，不再剩下一个按钮孤零零换行 */
-  .toolbar-end{flex:1 1 150px;min-width:0;display:flex;gap:8px;align-items:center}
+  .toolbar-end{flex:1 1 150px;min-width:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   /* 分组本身不被压到内容宽度以下（用户加大字间距时按钮会更宽，
      压下去就会溢出裁切框，SC 1.4.12） */
   .toolbar-end .btn-group{flex:1 1 auto;min-width:max-content}
   .toolbar-end .btn-group button{flex:1}
-  .toolbar-end .btn{flex:none}
+  /* 窄屏排布改成三段（实测 320–414px）：
+       ① 搜索框独占一行；
+       ② 两个下拉各占一整行 —— 它们的内容下限 128px（避免「全部状态」被压成
+          「全∨」）＋标签，两个并排需要 ~370px，放不进 320–360 的 292–332px
+          可用宽；先前是「每页」与视图组挤在一行，两行高度参差（46 vs 38px），
+          看着像没对齐；
+       ③ 视图切换组与随机词条钮并排一行，随机组吃满剩余宽度。
+     随机钮此前在 345–415px 一带会孤零零缩成 41px 的一小格（实测 360px），
+     现在它与视图组同行、拇指好点。 */
+  .toolbar-end .field{flex:1 1 100%;min-width:0}
+  .toolbar-end > .btn{flex:0 0 auto;min-width:40px}
   /* 首页五张统计卡在两列里排不满：第 5 张（连续学习）单独占一格，右下角空一块。
      让它横跨两列收尾，排布才是齐的。 */
   .dash-stats .stat-card:last-child{grid-column:1/-1}
@@ -2064,7 +2149,7 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
   .hero-actions .btn.big{grid-column:1/-1}
   .hero-actions .btn.big + .btn.big{grid-column:auto}
   /* 两列并排后每格只有 ~113px，收一收字号与内边距，按钮文字仍保持单行 */
-  .hero-actions .btn.big{font-size:13.8px;padding:12px 8px;gap:5px}
+  .hero-actions .btn.big{font-size:13.5px;padding:12px 8px;gap:5px}
   /* 主按钮独占整行，字号仍保持主角位 */
   .hero-actions .btn.big.primary{font-size:15px;padding:13px 12px}
 }
@@ -2079,6 +2164,21 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
 @media (max-width:860px){
   .th-sort{min-height:24px;align-items:center}
   .wt-open{min-height:24px;display:inline-flex;align-items:center}
+  /* 手机上测验卡 28px 的内边距把题干挤窄（320px 视口内选项每格只剩 ~120px，
+     「interdisciplinary」这类长选项折成三行）：收一档内边距，
+     题干与选项各多得 16px 行宽。 */
+  .quiz-card{padding:20px 16px}
+  .quiz-opt{padding:13px 14px}
+  .quiz-result{padding:24px 16px}
+  /* iOS Safari：聚焦字号 <16px 的输入框/下拉框时会自动放大整个页面（视觉缩放），
+     收起键盘后也不复位 —— 全站表单控件是 14px，手机上每次点搜索框/下拉框
+     页面都会糊一下。移动端把可聚焦的表单控件提到 16px 阻止该行为
+     （桌面不受影响；16px 与全站正文字号一致，观感不变）。
+     .th-sort/.wt-open 等按钮不是表单控件，无聚焦缩放问题，不动。 */
+  select,
+  input[type="text"],input[type="search"],input[type="number"]{
+    font-size:16px;
+  }
 }
 
 /* 长单词整词一行（窄屏）：首页「随机一词」与闪卡正面都是大号衬线体，
@@ -2098,6 +2198,49 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
 @media (max-width:585px){
   .rand-word .w{font-size:clamp(22px, calc(11.9vw - 14.8px), 38px)}
   .fc-word{font-size:clamp(24px, calc(12.3vw - 14.3px), 38px)}
+}
+
+/* 矮视口的触控目标（SC 2.5.8）另一条通路：上面 ≤860px 那一档按**宽度**卡，
+   而横屏手机的宽度往往大于 860px（实测 932×430 / 1024×450）⇒ 表头排序钮在
+   横屏仍是 18px 高（不足 24×24），拇指难点中。这里按**高度**再补一次，
+   与按宽度那一档同口径、同值。 */
+@media (max-height:500px){
+  .th-sort{min-height:24px;min-width:24px;align-items:center;justify-content:center}
+  .wt-open{min-height:24px;display:inline-flex;align-items:center}
+}
+
+/* 矮视口（手机横屏，也覆盖桌面半屏窄窗）：翻卡牌桌的固定卡高（≤860 档 390px /
+   更宽档 420px）叠上进度行、计数条与评分行之后，总高超出视口 —— 评分按钮被推到
+   视口外 135–186px（实测 667×375 / 740×360 / 1024×450），必须滚动才能作答；
+   横屏恰是单手握持最滚不动的姿势。这里不按宽度、只按「高度不足 + 横向」收口：
+   卡高交给剩余空间（100vh − 上下其余行），词字号随卡高走（9vh），卡内留白收一档。
+   会话计数条整条藏掉——它与下方评分钮是同一组数字的同序镜像（二百零四轮），
+   高度紧张时镜像先撤，信息不丢；评分钮的间隔小字（「8 小时后·按 2」）同理收起。
+   页脚落款在会话页信息量为零，一并省去。卡背照旧走 JS 的 fitCardHeight
+   （内容超高时卡面内部可滚），竖屏（portrait）不受影响。 */
+@media (max-height:500px) and (orientation:landscape){
+  .flip-card{height:calc(100vh - 264px);min-height:170px}
+  .flip-face{padding:14px 22px}
+  .fc-word{font-size:clamp(22px,9vh,38px)}
+  .fc-recall{margin-bottom:8px}
+  .fc-front-foot{padding-top:8px}
+  .fc-front-foot .btn{padding:9px 18px}
+  .fc-progress{margin-bottom:8px}
+  .fc-session-strip{display:none}
+  .fc-btns{margin-bottom:8px}
+  .fc-btns .btn{padding:9px 4px}
+  .fc-btns .btn small{display:none}
+  /* 360px 高的极限档（iPhone SE 横屏）：topbar + 进度行 + 卡 + 评分行之后
+     只剩 ~20px，「退出会话」行溢出视口下缘 —— 可滚到（页面仍可滚），
+     核心操作（显示答案 / 三颗评分钮）保证 100% 视口内，属可接受降级。 */
+  /* 退出/撤销/收藏行与卡底边距、视图容器的上下内边距一并收进高度预算
+     （≤860 宽档给 fixed 底栏预留的 86px body 下内边距在这里同样作废——
+       横屏宽度大于高度，底栏虽在，但评分行视口内可见即可，底栏滚一屏才见）。 */
+  .fc-foot{margin-top:0}
+  .flip-card{margin-bottom:8px}
+  .view-container{padding:8px 14px 8px}
+  body{padding-bottom:0}
+  .footer{display:none}
 }
 
 /* --------------------------------------------------- motion & a11y prefs -- */

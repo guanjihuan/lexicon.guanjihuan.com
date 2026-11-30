@@ -965,17 +965,13 @@ function refreshFacetCounts() {
     /* 感情色彩各档：数到 0 词的那几档整枚撤掉（disabled），免得用户点下去
        只得到一张空表 —— 副词/连词/介词下的四个带标签档（恒 0）与
        三类实词下的「其他」都属此列。正选着的那一枚例外：它得留着，
-       用户才能点回「不限」。 */
+       用户才能点回「不限」。
+       （词性档**不在**此列、不设 disabled：点词性 chip 的处理器有
+       「够不着就撤感情色彩」的守卫，0 词档点下去是合法的改向操作，
+       见 views.browse 里 posChip 的注释。） */
     if (dim === 'sub' && val) {
       const chip = el.closest('.chip');
       if (chip) chip.disabled = !n && browse.sub !== val;
-    }
-    /* 词性各档同理：与当前感情色彩等条件没有交集的那一档数到 0，
-       整枚撤掉（disabled）—— 数字已经是 0 了，再让用户点下去只会得到空表。
-       正选着的那一枚例外：它得留着，用户才能点回「不限」。 */
-    if (dim === 'pos') {
-      const chip = el.closest('.chip');
-      if (chip) chip.disabled = !n && browse.pos !== val;
     }
   });
 }
@@ -1470,7 +1466,7 @@ views.home = (root) => {
             <p class="${act >= goal ? '' : 'faint'} mt8" style="${act >= goal ? 'color:var(--good);font-size:13.5px' : ''}">
               ${act >= goal ? '今日目标已完成，随时可以停下' : '还没到今日目标也没关系，想练就练'}
             </p>
-            <p class="faint mt8" style="font-size:12.6px">${svgFor('cal')} 复习预报：未来 48 小时内将到期 <b>${tc.dueTomorrow}</b> 词 · 未来 7 天内 <b>${tc.dueWeek}</b> 词</p>
+            <p class="faint mt8" style="font-size:12.5px">${svgFor('cal')} 复习预报：未来 48 小时内将到期 <b>${tc.dueTomorrow}</b> 词 · 未来 7 天内 <b>${tc.dueWeek}</b> 词</p>
           </div>
         </div>
         <div class="sec-title mt24" style="margin-bottom:8px">${svgFor('trend')} 近 7 天活跃</div>
@@ -1655,16 +1651,20 @@ views.browse = (root) => {
   const nonCoreN = WORDS_MAX - CORE_MAX;
   /* 每个选项旁的数字：按当前其它筛选条件算，点下去会剩多少词
      （分面计数，跨维度可叠加 —— 见 browseFacetCount）。 */
-  /* 词性各档与「感情色彩」各档同一口径：与当前其它条件（感情色彩 / 是否核心 /
-     语体 / 首字母…）没有交集的那一档数到 0，整枚撤掉 —— 数字已经写着 0，
-     还让用户点下去只会换来一张空表。正选着的那一枚留着（好点回「不限」）。 */
+  /* 词性各档**不设 disabled**：数到 0 的那枚（如「感情色彩=其他」下的形容词）
+     点下去并不会得到空表 —— 点击处理器里本来就有「够不着就撤掉感情色彩」
+     的守卫（subReachable），结果是把词性切过去、感情色彩回落「不限」，
+     列表立刻有词。此前照搬感情色彩各档的 disabled 口径，反而把
+     「选了其他 → 想改看形容词」这条最正常的改向路堵死（用户必须先点
+     「全部」再点形容词，实测 smoke_test_extra 五项卡死在这里）。
+     0 就如实写着 0：数字本身已说明「这一档与当前感情色彩没有交集」，
+     点下去的条件回落也由摘要行同步说清。 */
   const posCnt = p => browseFacetCount('pos', p === '全部' ? '' : p, facetBase);
   const posChip = (val, label, title) => {
     const n = posCnt(val || '全部');
-    const dis = !n && browse.pos !== val;
     const on = browse.pos === val ? 'on' : '';
     const ttl = title ? `title="${title}" ` : '';
-    return `<button class="chip ${on}" ${dis ? 'disabled ' : ''}${ttl}data-pos="${val}">${label} <span class="cnt" data-fcnt="pos|${val}">${n}</span></button>`;
+    return `<button class="chip ${on}" ${ttl}data-pos="${val}">${label} <span class="cnt" data-fcnt="pos|${val}">${n}</span></button>`;
   };
   const coreCnt = c => browseFacetCount('core', c, facetBase);
   const subCnt = s => browseFacetCount('sub', s, facetBase);
@@ -1930,7 +1930,10 @@ function nextIntervalDays(num, q) {
   return 0;
 }
 function gradeHint(num, q) {
-  if (q === 0) return '今天再来一次';
+  /* 「忘了」的实际行为：due 置为当下、卡片排到本轮末尾再出现一次（rate 里 q=0
+     会 requeue 到队尾）——不是「今天晚些时候」的某种日级调度。「今天再来一次」
+     读起来像「明天之前还会再见」，但当场就会被再抽到，文案与行为对齐。 */
+  if (q === 0) return '本轮末尾再来';
   return fmtDur(nextIntervalDays(num, q));
 }
 /* 学习页页首的「今日进度」条：一行说清今天学了多少、目标多少、还差多少。
@@ -2459,9 +2462,37 @@ function renderStage() {
     </div>`;
   const card = $('#flipCard');
   const swipe = state.settings.swipeGrade ? bindSwipe(card) : null;
-  // 滑动跨过评分阈值后，浏览器补发的 click 必须吞掉，否则点一下松手就翻回正面
-  // 词典链接（a）同样不该触发翻面：点了链接是要开新标签页看词典，不是翻卡
-  card.onclick = e => { if (swipe && swipe.consumeClick()) return; if (!e.target.closest('button, a, summary')) flip(); };
+  /* 文字选择不翻面：卡背摊开了整条词条（释义 / 例句 / 备注），用户常要双击
+     选中一个词去复制、或在例句里拖选一段——这些「选择文字」的动作此前全被
+     卡面的 click 翻面吞掉：双击选词 = 立刻翻到另一面，选区随重渲染消失（实测）。
+     判定三条通道：
+     ① dblclick 的第二次 click：detail >= 2（点击计数）⇒ 这次点击是选词，不翻面；
+     ② 拖选：pointerdown 与 click 之间选区变长了 ⇒ 这次松手是拖选，不翻面；
+     ③ 双击的**第一击**：单击无法预知是双击的开始，它已经把卡翻了过去 ——
+        用一个短窗定时器兜底：翻面后 ~350ms 内若出现了非空选区（双击选词、
+        三击选段都落在窗口里），把卡翻回去，恢复点按前的状态。
+        代价是正常单击翻面后 350ms 内手动再翻回去的极端操作会被吃掉一次 ——
+        现实中不存在这个用法（翻面后下一次操作是读卡/评分，不会立刻再点卡面空白）。 */
+  let selAtDown = 0;
+  let flipRevertT = null;
+  card.addEventListener('pointerdown', () => { selAtDown = String(getSelection()).length; }, { passive: true });
+  card.onclick = e => {
+    if (swipe && swipe.consumeClick()) return;
+    if (!e.target.closest('button, a, summary')) {
+      if (e.detail >= 2 || String(getSelection()).length > selAtDown) return;   // 选词 / 拖选
+      const wasFlipped = fc.flipped;
+      const cardEl = e.currentTarget;
+      flip();
+      clearTimeout(flipRevertT);
+      flipRevertT = setTimeout(() => {
+        /* 卡片已被评分/撤销整块重绘的场合（renderStage 换了新节点），
+           这张卡已不在文档里 —— 回翻只对还挂着的卡生效，
+           别把定时器余波打到下一张新卡上。 */
+        if (!cardEl.isConnected || fc.flipped === wasFlipped) return;
+        if (String(getSelection()).length) flip();   // 这次点击其实是双击选词的第一击：撤销刚才的翻面
+      }, 350);
+    }
+  };
   $$('.fc-ex-more').forEach(d => {
     d.open = !!fc.examplesOpen;
     d.addEventListener('toggle', () => { fc.examplesOpen = d.open; fitCardHeight(); });
