@@ -14,7 +14,7 @@
 | 查找文件、辨认真源与清理临时产物 | [项目结构](docs/project-structure.md) |
 | 提交改动、更新文档与 CHANGELOG | [协作与文档维护](docs/contributing.md) |
 | 查阅全部文档与同步清单 | [文档索引](docs/README.md) |
-| 查阅逐轮决策和历史改动 | [CHANGELOG](CHANGELOG.md) |
+| 查阅当前状态速览与历史轮次留档 | [CHANGELOG](CHANGELOG.md)；逐轮细节在提交信息与 `tools/_audit/` |
 
 ## 快速开始
 
@@ -64,7 +64,7 @@ data/                   # 原始数据、内容真源、裁定台账与生成产
 tools/                  # 生成器、测试、审计器与历史留档脚本
 docs/                   # 使用与维护专题文档
 README.md               # 项目入口
-CHANGELOG.md            # 逐轮历史记录
+CHANGELOG.md            # 当前状态速览与来源署名
 ```
 
 重点真源与生成物：
@@ -106,6 +106,6 @@ python3 tools/content_test.py
 
 本仓库可能有多个窗口共享工作树。提交前必须检查 `git status --short`，只暂存自己的改动，**不要 `git add -A`**，也不要还原或删除他人的在途文件。
 
-提交格式、共享文件处理、文档同步清单和 CHANGELOG 取号规则见[协作与文档维护](docs/contributing.md)。历史正文保持不改，新记录按追加式写入 [CHANGELOG](CHANGELOG.md)。
+提交格式、共享文件处理、文档同步清单和 CHANGELOG 写法见[协作与文档维护](docs/contributing.md)。[CHANGELOG](CHANGELOG.md) 只保留文首「当前状态（速览）」与来源署名，不再逐轮追加节；改动落在哪一版、怎么验证，写在提交信息里。
 
 内容与词典链接版权归原作者 Ji-Huan Guan（CC BY）。

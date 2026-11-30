@@ -33,7 +33,6 @@
      （链接、图标、悬停字）——两者明度差很大，必须分开用。 */
   --accent:#8a5a06;
   --accent-2:#714905;
-  --accent-3:#8f6208;
   --accent-ink:#6f4804;   /* 压在 --surface 8.06:1 / --accent-soft 7.21:1 */
   --accent-soft:#fdf1dc;
   --accent-soft-2:#f6e2be;
@@ -45,11 +44,6 @@
   --on-warn:#ffffff;
   --on-bad:#ffffff;
   --on-good:#ffffff;
-  --on-light:#241f26;    /* 压在近白底（#fff）上的文字 */
-  --bad-ink:#b3302a;     /* 压在白底上的红字 */
-  --good-2:#085537;      /* 三档评分按钮的渐变下端 */
-  --warn-2:#7a2a06;
-  --bad-2:#8f251f;
 
   /* 语义色（浅色主题按 WCAG AA 校准：白字 ≥4.5、soft 底上 ≥4.5） */
   --good:#0a6d47;    /* 压 good-soft 5.60:1 */
@@ -166,7 +160,6 @@ html[data-theme="dark"]{
   --control-line:#787883;   /* 深色下控件底是 --surface(#141418)：4.21:1 */
   --accent:#e8a94f;
   --accent-2:#c9862c;
-  --accent-3:#f0c27f;
   --accent-ink:#f0c382;   /* 压在 --surface 11.23:1 / --accent-soft 9.01:1 */
   --accent-soft:#33260f;
   --accent-soft-2:#452f11;
@@ -175,11 +168,6 @@ html[data-theme="dark"]{
   --on-warn:#2b1405;
   --on-bad:#2b0d0c;
   --on-good:#0b2419;
-  --on-light:#17161a;
-  --bad-ink:#a72c25;
-  --good-2:#22a874;
-  --warn-2:#d1701f;
-  --bad-2:#e05f57;
   --good:#3ad39a;
   --good-soft:#0f2e23;
   --good-line:#1d5943;
@@ -491,7 +479,6 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
 .icon-btn .ic,.mini-btn .ic,.speak-btn .ic{width:17px;height:17px}
 .nav-item .ni .ic{width:16px;height:16px}
 .btn .ic,.chip .ic{width:15px;height:15px}
-.quick-btn .qb .ic{width:22px;height:22px}
 .empty-state .es .ic{width:38px;height:38px}
 .stat-card .k .ic{width:15px;height:15px}
 
@@ -536,7 +523,7 @@ label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
   color:var(--hero-chip-text);
 }
 /* 徽标里的星标：深色吃暖金（深底上才亮得出来），浅色吃强调墨水
-   （压 accent-soft 7.21:1，--accent-3 浅色主题太浅、压不住浅底）。 */
+   （压 accent-soft 7.21:1，浅色主题的暖金太浅、压不住浅底）。 */
 .hero .eyebrow .ic{width:13px;height:13px;color:var(--hero-chip-text)}
 html[data-theme="dark"] .hero .eyebrow .ic{color:var(--hero-glow)}
 .hero-actions{display:flex;gap:11px;flex-wrap:wrap;align-items:center;margin-top:22px}
@@ -668,7 +655,9 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .goal-row{display:flex;justify-content:space-between;font-size:13px;color:var(--text-2);margin-bottom:7px;font-weight:500}
 .goal-row b{font-variant-numeric:tabular-nums}
 .goal-edit-input{width:86px;padding:5px 9px;font-size:13px;border-radius:var(--r-xs);border:1px solid var(--accent);text-align:center;font-variant-numeric:tabular-nums}
-.quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px}
+/* 快捷入口组件：首页那排大入口早已改用 chip 流，页面上不再有 .quick-row 容器；
+   但 .quick-btn 仍是对比度套件的量测锚点（tools/contrast_test.py 与
+   tools/fixtures/contrast.html 靠它测「图标·悬停」），规则必须留着。 */
 .quick-btn{
   display:flex;flex-direction:column;align-items:center;gap:9px;padding:17px 8px;
   border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2);
@@ -733,8 +722,6 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 .filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
-/* 筛选行的小标签（如「感情色彩」）：说明这一排 chips 筛的是什么 */
-.filters-label{font-size:12.5px;font-weight:600;color:var(--text-3);align-self:center;margin-right:2px}
 .letter-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
 
 /* 筛选面板：每一行都是「标签 + 控件」，统一说清楚这一排筛的是什么。
@@ -1141,7 +1128,6 @@ html[data-theme="dark"] .rand-word .senses{color:rgba(255,255,255,.95)}
 .fc-extras{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;padding-top:2px}
 .fc-notes,.fc-dictionaries{min-width:0}
 .fc-sec{font-size:11.5px;color:var(--text-3);font-family:var(--mono);letter-spacing:.05em;margin-bottom:7px}
-.fc-sec-mt{margin-top:14px}
 .fc-senses{font-size:17px;line-height:1.7;color:var(--text);max-width:none;font-weight:600}
 .fc-sense{display:flex;gap:11px;margin-bottom:8px}
 .fc-sense:last-child{margin-bottom:0}
@@ -1921,7 +1907,6 @@ html:has(#shortcutsOverlay:not([hidden])){overflow:hidden;scrollbar-gutter:stabl
      第一行卡片叠压到 hero 底边上、两卡阴影互相穿插 —— 全部清掉，
      让 ≤1000px 断点的完整拆卡样式（2 列 + 正常间距）一路生效到这里。 */
   .stat-card .v{font-size:21px}
-  .quick-row{grid-template-columns:repeat(2,1fr)}
   .fc-btns{gap:8px}
   .fc-btns .btn{font-size:13.5px;padding:12px 4px}
   .quiz-opts{grid-template-columns:1fr}
